@@ -1,0 +1,1 @@
+National + international crypto airdrop tracker, earner and contest entry bot. Tracks US-eligible and global airdrops, quests, testnets and trading contests in one catalog, checks your qualifications against every programme's rules (region, KYC, chain activity, tasks), ranks by expected value, builds the entry packet and seals it in a sha256 chain.
