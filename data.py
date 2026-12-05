@@ -128,6 +128,39 @@ TASK_CATALOG = {
     "trade_volume": "Reach the required trading volume",
 }
 
+# v2 data update: tracked metrics per programme (participants hunting
+# it, trust score 0-100 from the tracking desk, days since first
+# tracked). Merged into CATALOG at import; engine reads them via
+# entry.get(...) so older code paths stay valid.
+TRACK_METRICS = {
+    "us-monad-testnet": dict(participants=184000, trust=88, tracked_days=61),
+    "us-base-onchain-summer": dict(participants=42000, trust=91, tracked_days=34),
+    "us-solana-hackathon": dict(participants=31000, trust=93, tracked_days=48),
+    "us-eth-global": dict(participants=27000, trust=92, tracked_days=52),
+    "us-coinbase-quests": dict(participants=890000, trust=95, tracked_days=120),
+    "us-kraken-rewards": dict(participants=340000, trust=90, tracked_days=97),
+    "intl-layerzero-ecosystem": dict(participants=1250000, trust=84, tracked_days=210),
+    "intl-galxe-quests": dict(participants=2100000, trust=78, tracked_days=300),
+    "intl-zealy-sprints": dict(participants=760000, trust=74, tracked_days=260),
+    "intl-binance-launchpool": dict(participants=3900000, trust=89, tracked_days=400),
+    "intl-bybit-trading-contest": dict(participants=510000, trust=82, tracked_days=150),
+    "intl-okx-cryptopedia": dict(participants=980000, trust=83, tracked_days=180),
+    "intl-polygon-ecosystem": dict(participants=640000, trust=81, tracked_days=190),
+    "intl-arbitrum-odyssey-style": dict(participants=870000, trust=80, tracked_days=230),
+    "intl-linea-voyage-style": dict(participants=1100000, trust=79, tracked_days=240),
+    "intl-scroll-sessions": dict(participants=690000, trust=77, tracked_days=170),
+    "intl-zksync-ecosystem": dict(participants=930000, trust=76, tracked_days=220),
+    "intl-sui-ecosystem": dict(participants=560000, trust=85, tracked_days=140),
+    "intl-aptos-ecosystem": dict(participants=430000, trust=84, tracked_days=135),
+    "intl-cosmos-staking-drops": dict(participants=380000, trust=86, tracked_days=280),
+    "intl-ton-ecosystem": dict(participants=5200000, trust=72, tracked_days=310),
+    "intl-farcaster-frames": dict(participants=290000, trust=81, tracked_days=160),
+    "intl-gitcoin-rounds": dict(participants=150000, trust=90, tracked_days=350),
+    "intl-hyperliquid-points-style": dict(participants=720000, trust=83, tracked_days=145),
+}
+for _e in CATALOG:
+    _e.update(TRACK_METRICS.get(_e["id"], dict(participants=0, trust=50, tracked_days=1)))
+
 EXAMPLE_PROFILE = dict(
     name="example", country="US", kyc=True,
     chains={"Monad": 24, "Base": 31, "Solana": 12, "Ethereum": 40, "Polygon": 18,

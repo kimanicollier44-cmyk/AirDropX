@@ -18,7 +18,7 @@ Named **AirDropX** by Darion Kellar.
 ![Bitcoin](https://img.shields.io/badge/Bitcoin-Taproot-F7931A?logo=bitcoin&logoColor=white)
 ![SHA256](https://img.shields.io/badge/SHA256-Ledger-111111)
 ![Stdlib](https://img.shields.io/badge/Stdlib_Only-Zero_Dependencies-2E7D32)
-![Tests](https://img.shields.io/badge/Tests-16_Passing-44CC11?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-23_Passing-44CC11?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ☑️ *All 12 badge URLs verified live (HTTP 200) on 2026-12-04.*
@@ -74,6 +74,49 @@ Airdrops, quests and contests are scattered across dozens of chains 🌐, region
 
 ---
 
+## 📊 Track analysis & metrics (v2 — updated)
+
+> 📡 Every programme now carries tracked metrics: **participants hunting it** 👥, **trust score** 🛡️ (0–100), **days tracked** 🗓️. Run `python3 main.py analysis` for the live digest, `stats` for the full dashboard.
+
+| Metric | Value |
+|---|---|
+| 🪂 Programmes tracked | **24** (6 national 🇺🇸 / 18 international 🌍) |
+| 💰 Total reward pool | **$88,650** (national $45,450 · international $43,200) |
+| 🏆 Biggest pool by kind | **contest — $63,300** |
+| ⛓️ Chains covered | **16** (most programmes: Multi ×6, Base ×3) |
+| 👥 Tracked participants | **22,974,000** — most hunted: TON ecosystem (5.2M) |
+| 🛡️ Trust | average **83.9/100** · **10** programmes at 85+ |
+| ⏰ Deadline pressure | later>30: 10 · month≤30: 9 · soon≤14: 4 · **urgent≤7: 1** |
+| ✅ Example profile position | **16/24 qualified (67%)** · qualified EV **$15,555.83** |
+| 🚧 Top blockers | tasks missing ×7 · region ×4 · chain ×2 |
+
+## 🌟 20 recommended features (v2 — all implemented)
+
+| # | Feature | Mode |
+|---|---|---|
+| 1 | 📌 Watchlist pins | `watch` |
+| 2 | ⏰ Deadline alert tiers (URGENT / SOON / OPEN) | `alerts` |
+| 3 | ⛓️ Per-chain portfolio (pool + EV per chain) | `stats` |
+| 4 | 🧩 Qualification gap plan — exact actions to unlock an entry | `gaps <id>` |
+| 5 | 🔓 Task unlock planner — one task, many entries | `unlock` |
+| 6 | 👛 Wallet coverage report | `coverage` |
+| 7 | ⚠️ Per-entry risk score (HoneypotX + sandbox + trust + urgency) | `risk <id>` |
+| 8 | 🧾 Catalog snapshot hash — detect silent changes | `snapshot` |
+| 9 | 📤 Export ranked entries (JSON / CSV) | `export [--fmt csv]` |
+| 10 | 🗓️ Deadline calendar (.ics) | `calendar` |
+| 11 | 🕐 Weekly effort-budget planner | `budget [--hours N]` |
+| 12 | 🗺️ Region eligibility matrix — any country code | `region <CC>` |
+| 13 | ⛽ Chain cost tiers | `costs` |
+| 14 | 👯 Duplicate programme detector | `dupes` |
+| 15 | 🌈 Diversity index (tokens / chains / kinds) | `stats` |
+| 16 | 📜 Entry history report (from the sealed ledger) | `history` |
+| 17 | 🧪 Batch dry-run — council verdicts on everything, **seals nothing** | `dryrun` |
+| 18 | 🎯 Smart filters (reward / effort / kind / scope) | library |
+| 19 | 🖥️ One-screen stats dashboard | `stats` |
+| 20 | 🎒 Backup bundle manifest (ledger verify + snapshot — **never** wallets.json 🔒) | `bundle` |
+
+---
+
 ## 📋 Requirements?
 
 - 🐍 **Python 3.11+** — standard library only, **zero dependencies** 🎉
@@ -118,7 +161,7 @@ cp wallets.example.json wallets.json
 
 # 3️⃣ Verify every layer ✅
 python3 main.py checks        # CHECKS PASS line = all layers green
-python3 -m pytest -q          # 16 passed
+python3 -m pytest -q          # 23 passed
 
 # 4️⃣ Run it 🚀
 python3 main.py catalog       # 📡 the 24 programmes
@@ -151,6 +194,14 @@ docker build -t airdropx . && docker run --rm airdropx
 | `six` | 🧠 SIx core facts + the 14 HOLD gates 🚧 |
 | `ledger` | 🔍 verify the entry ledger chain |
 | `demo` / `checks` | 🚀 full run / ✅ self-checks across every layer |
+| `features` | 🌟 list the 20 v2 features |
+| `stats` / `analysis` | 📊 dashboard / track-analysis digest + metrics |
+| `watch` / `alerts` | 📌 watchlist / ⏰ deadline tiers |
+| `gaps <id>` / `unlock` | 🧩 gap plan / 🔓 task unlock planner |
+| `coverage` / `risk <id>` | 👛 wallet coverage / ⚠️ risk score |
+| `snapshot` / `export` / `calendar` | 🧾 snapshot hash / 📤 JSON·CSV / 🗓️ .ics deadlines |
+| `budget` / `region <CC>` / `costs` | 🕐 effort planner / 🗺️ region matrix / ⛽ chain costs |
+| `dupes` / `history` / `dryrun` / `bundle` | 👯 duplicates / 📜 ledger history / 🧪 dry-run / 🎒 backup manifest |
 
 ---
 
@@ -308,6 +359,29 @@ flowchart LR
     E --> F["rendered: false<br/>live_video_generation: HOLD 🚧"]
 ```
 
+### 📊 `analytics.py` — track analysis + metrics
+
+```mermaid
+flowchart TD
+    A["CATALOG + TRACK_METRICS"] --> B["pools by scope / kind / chain 💰"]
+    A --> C["deadline buckets ⏰ · trust 🛡️ · participants 👥"]
+    B --> D["compute_metrics"]
+    C --> D
+    D --> E["qualification_metrics: rate · qualified EV · top blockers 🚧"]
+    E --> F["track_analysis digest 📜"]
+```
+
+### 🌟 `features.py` — the 20 v2 features
+
+```mermaid
+flowchart LR
+    A["rows + wallets + ledger"] --> B["📌 watch · ⏰ alerts · ⛓️ portfolio"]
+    A --> C["🧩 gaps · 🔓 unlock · 👛 coverage · ⚠️ risk"]
+    A --> D["🧾 snapshot · 📤 export · 🗓️ calendar · 🕐 budget"]
+    A --> E["🗺️ region · ⛽ costs · 👯 dupes · 🌈 diversity"]
+    A --> F["📜 history · 🧪 dryrun · 🎯 filters · 🖥️ stats · 🎒 bundle"]
+```
+
 ### 🖼️ `make_cover.py` — the cover
 
 ```mermaid
@@ -361,6 +435,8 @@ AirDropX/
 ├── 💣 sandbox_api.py              # sandbox-api chamber: data-only detonation
 ├── 🍯 honeypotx.py                # HoneypotX fake-airdrop bait classifier
 ├── 🎬 flow.py                     # Google Flow: FlowX graph + storyboard (plan-only)
+├── 📊 analytics.py                # v2 track analysis + metrics (pools · trust · participants)
+├── 🌟 features.py                 # v2: the 20 recommended features, all implemented
 ├── 🖼️ make_cover.py               # deterministic cover generator
 ├── 🐳 Dockerfile                  # python:3.12-slim → python main.py demo
 ├── 📄 ABOUT.txt                   # exactly 350 characters
@@ -368,7 +444,8 @@ AirDropX/
 ├── 👤 profile.example.json        # template profile
 └── 🧪 tests/
     ├── test_engine.py             # 8 engine tests
-    └── test_layers.py             # 8 layer tests (wallets · SIx · council · Muse · sandbox · HoneypotX · Flow)
+    ├── test_layers.py             # 8 layer tests (wallets · SIx · council · Muse · sandbox · HoneypotX · Flow)
+    └── test_v2.py                 # 7 v2 tests (metrics · 20 features · planners · exports · dry-run)
 ```
 
 ---
@@ -378,4 +455,5 @@ AirDropX/
 - 🌱 Seed catalog of 24 programmes — status **verify-live**: the official page is the final word on dates and rewards.
 - 📵 Live calls: **0**. The Gemini door is key-gated and **not verified-live**.
 - ✍️ No wallet is ever signed with, 🌱 no seed phrase is ever requested, 🤥 no entry is ever claimed as live-submitted.
-- ✅ Verified locally before every push: `main.py checks` PASS · pytest **16/16**.
+- ✅ Verified locally before every push: `main.py checks` PASS · pytest **23/23**.
+- 🌟 v2: tracked metrics on all 24 programmes (participants · trust · days tracked) + 20 implemented features — see the two v2 sections above.

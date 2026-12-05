@@ -40,6 +40,8 @@ from council import decide
 from sandbox_api import scan_entry
 from honeypotx import classify_entry, honeypotx_report
 from flow import flowx_plan, storyboard_plan
+from analytics import compute_metrics, track_analysis
+import features as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER_PATH = os.path.join(HERE, "entries.jsonl")
@@ -130,9 +132,29 @@ def cmd_checks():
     assert fx["executed"] is False and fx["total_subtasks"] == 2 + 6 * len(CATALOG)
     sb = storyboard_plan()
     assert sb["rendered"] is False and sb["total_seconds"] == sum(s["seconds"] for s in sb["shots"])
+    # v2: metrics + all 20 features
+    m = compute_metrics(CATALOG)
+    assert m["programmes"] == len(CATALOG) and m["total_reward_pool_usd"] == 88650
+    assert m["by_scope"] == {"national": 6, "international": 18} and m["avg_trust"] > 70
+    assert len(F.FEATURES) == 20
+    rows = rank(CATALOG, profile)
+    assert F.f02_deadline_alerts(CATALOG)["URGENT"] == ["intl-zealy-sprints"]
+    assert F.f04_gap_plan(get("intl-scroll-sessions"), profile)["qualified"] in (True, False)
+    assert F.f05_task_unlock_plan(CATALOG, profile), "some task must unlock something"
+    assert F.f06_wallet_coverage(wallets, CATALOG)[0]["covers"] >= 1
+    assert F.f07_risk_score(get("us-monad-testnet")) < 60
+    assert len(F.f08_snapshot(CATALOG)["sha256"]) == 64
+    assert "VCALENDAR" in F.f10_calendar(rows)
+    assert F.f11_budget_plan(rows, 6)["hours_used"] <= 6
+    assert F.f12_region_matrix(CATALOG, "US")["eligible_count"] + \
+        F.f12_region_matrix(CATALOG, "US")["excluded_count"] == len(CATALOG)
+    assert F.f14_dupes(CATALOG) == []
+    assert F.f15_diversity(CATALOG)["diversified"]
+    assert F.f17_dry_run(CATALOG, profile)["would_proceed"] >= 1
+    assert F.f20_bundle(CATALOG, LEDGER_PATH)["ledger_verify"]["ok"]
     print(f"CHECKS PASS: {len(CATALOG)} entries | {len(wallets)} wallets merged | "
           f"SIx cycle + 14 gates | Gemini Pro DECIDER tighten-only + Muse advisor (4, authority none) | "
-          f"sandbox + HoneypotX live-fire | Flow plan-only")
+          f"sandbox + HoneypotX live-fire | Flow plan-only | v2 metrics + 20 features")
 
 
 def main(argv):
@@ -191,6 +213,54 @@ def main(argv):
         print(f"HOLD gates ({len(HOLD_GATES)}): " + ", ".join(g["name"] for g in HOLD_GATES))
     elif mode == "ledger":
         print(json.dumps(Ledger(LEDGER_PATH).verify(), indent=2))
+    elif mode == "features":
+        for i, name in enumerate(F.FEATURES, 1):
+            print(f"{i:2}. {name}")
+    elif mode == "stats":
+        print(json.dumps(F.f19_stats(CATALOG, profile, wallets), indent=2, default=str))
+    elif mode == "analysis":
+        a = track_analysis(CATALOG, rank(CATALOG, profile))
+        print("\n".join(a["digest"]))
+        print(json.dumps(a["metrics"], indent=2))
+    elif mode == "watch":
+        for r in F.f01_watchlist(CATALOG, profile):
+            print(f"{'QUALIFIED ' if r['qualified'] else 'not yet   '} EV ${r['ev']:>8}  {r['entry']['name']}")
+    elif mode == "alerts":
+        print(json.dumps(F.f02_deadline_alerts(CATALOG), indent=2))
+    elif mode == "gaps" and entry:
+        print(json.dumps(F.f04_gap_plan(entry, profile), indent=2))
+    elif mode == "unlock":
+        print(json.dumps(F.f05_task_unlock_plan(CATALOG, profile), indent=2))
+    elif mode == "coverage":
+        print(json.dumps(F.f06_wallet_coverage(wallets, CATALOG), indent=2))
+    elif mode == "risk" and entry:
+        from honeypotx import classify_entry as _ce
+        print(json.dumps(dict(entry=entry["id"],
+                              risk=F.f07_risk_score(entry, _ce(entry)["threat_score"],
+                                                    scan_entry(entry)["report"]["verdict"])), indent=2))
+    elif mode == "snapshot":
+        print(json.dumps(F.f08_snapshot(CATALOG), indent=2))
+    elif mode == "export":
+        fmt = rest[rest.index("--fmt") + 1] if "--fmt" in rest else "json"
+        print(F.f09_export(rank(CATALOG, profile), fmt))
+    elif mode == "calendar":
+        print(F.f10_calendar(rank(CATALOG, profile)), end="")
+    elif mode == "budget":
+        hours = int(rest[rest.index("--hours") + 1]) if "--hours" in rest else 6
+        print(json.dumps(F.f11_budget_plan(rank(CATALOG, profile), hours), indent=2))
+    elif mode == "region":
+        cc = rest[0].upper() if rest else "US"
+        print(json.dumps(F.f12_region_matrix(CATALOG, cc), indent=2))
+    elif mode == "costs":
+        print(json.dumps(F.f13_chain_costs(CATALOG), indent=2))
+    elif mode == "dupes":
+        print(json.dumps(F.f14_dupes(CATALOG), indent=2))
+    elif mode == "history":
+        print(json.dumps(F.f16_history(LEDGER_PATH), indent=2))
+    elif mode == "dryrun":
+        print(json.dumps(F.f17_dry_run(CATALOG, profile), indent=2))
+    elif mode == "bundle":
+        print(json.dumps(F.f20_bundle(CATALOG, LEDGER_PATH), indent=2, default=str))
     elif mode == "demo":
         for r in rank(CATALOG, profile)[:5]:
             print(f"{'QUALIFIED ' if r['qualified'] else 'not yet   '} EV ${r['ev']:>8}  {r['entry']['name']}")
