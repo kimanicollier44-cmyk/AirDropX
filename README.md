@@ -18,10 +18,11 @@ Named **AirDropX** by Darion Kellar.
 ![Bitcoin](https://img.shields.io/badge/Bitcoin-Taproot-F7931A?logo=bitcoin&logoColor=white)
 ![SHA256](https://img.shields.io/badge/SHA256-Ledger-111111)
 ![Stdlib](https://img.shields.io/badge/Stdlib_Only-Zero_Dependencies-2E7D32)
-![Tests](https://img.shields.io/badge/Tests-23_Passing-44CC11?logo=pytest&logoColor=white)
+![Monad](https://img.shields.io/badge/Monad-MON_%C2%B7_10K_TPS-836EF9)
+![Tests](https://img.shields.io/badge/Tests-27_Passing-44CC11?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-☑️ *All 12 badge URLs verified live (HTTP 200) on 2026-12-04.*
+☑️ *All 13 badge URLs verified live (HTTP 200) on 2026-12-04.*
 
 ---
 
@@ -117,6 +118,25 @@ Airdrops, quests and contests are scattered across dozens of chains 🌐, region
 
 ---
 
+## 🟣 Monad merged — MON · 10K TPS · ETH/EVM (v3)
+
+> ⛓️ **Monad** is now a first-class layer of AirDropX (`monad.py`, modes `monad` + `tps`): an EVM-equivalent Layer-1 running the **MON** token at a stated **10,000 TPS** — Ethereum's tooling and addresses, none of Ethereum's congestion.
+
+| Spec | Monad (per Monad's published specs) |
+|---|---|
+| 🪙 Native token | **MON** (also the gas token) |
+| ⚡ Throughput | **10,000 TPS** — *stated by Monad, not measured here* |
+| 🧱 Block time | ~400 ms |
+| ✔️ Finality | ~800 ms (MonadBFT) |
+| 🔀 Execution | Parallel (optimistic) + asynchronous |
+| 🟦 EVM equivalence | Same `0x` addresses · same bytecode · same wallets & tooling as Ethereum |
+
+**Why it matters for this bot 👛:** EVM equivalence means the all-wallets merge already covers Monad — your `phantom-evm` wallet **is** your Monad wallet (same address as Ethereum/Base). Bridged ETH works for swaps and quests; gas is paid in MON. The Monad Testnet Ecosystem Quests programme (catalog #1) qualifies through that wallet today: `python3 main.py monad`.
+
+**🧪 The TPS bench, honestly:** `python3 main.py tps` runs a **local simulation** — this bot's own qualification check as the workload — and reports the simulation's measured ops/sec *beside* Monad's stated 10,000 TPS. The two numbers are never conflated: one is this machine, the other is Monad's published network spec.
+
+---
+
 ## 📋 Requirements?
 
 - 🐍 **Python 3.11+** — standard library only, **zero dependencies** 🎉
@@ -161,7 +181,7 @@ cp wallets.example.json wallets.json
 
 # 3️⃣ Verify every layer ✅
 python3 main.py checks        # CHECKS PASS line = all layers green
-python3 -m pytest -q          # 23 passed
+python3 -m pytest -q          # 27 passed
 
 # 4️⃣ Run it 🚀
 python3 main.py catalog       # 📡 the 24 programmes
@@ -202,6 +222,7 @@ docker build -t airdropx . && docker run --rm airdropx
 | `snapshot` / `export` / `calendar` | 🧾 snapshot hash / 📤 JSON·CSV / 🗓️ .ics deadlines |
 | `budget` / `region <CC>` / `costs` | 🕐 effort planner / 🗺️ region matrix / ⛽ chain costs |
 | `dupes` / `history` / `dryrun` / `bundle` | 👯 duplicates / 📜 ledger history / 🧪 dry-run / 🎒 backup manifest |
+| `monad` / `tps [--n N]` | 🟣 Monad focus + EVM equivalence / 🧪 local TPS simulation bench |
 
 ---
 
@@ -382,6 +403,18 @@ flowchart LR
     A --> F["📜 history · 🧪 dryrun · 🎯 filters · 🖥️ stats · 🎒 bundle"]
 ```
 
+### 🟣 `monad.py` — the Monad layer
+
+```mermaid
+flowchart TD
+    A["MONAD_CHAIN spec 🟣<br/>MON · 10,000 TPS stated · 400ms blocks · 800ms finality"]
+    A --> B["evm_equivalence: same 0x address · bytecode · wallets 🔀"]
+    B --> C["phantom-evm wallet = Monad wallet 👛"]
+    C --> D["monad_focus: catalog Monad slice + qualification ✅"]
+    A --> E["bench_tps 🧪 local simulation only"]
+    E --> F["measured ops/sec HERE<br/>never claimed as network TPS ⚠️"]
+```
+
 ### 🖼️ `make_cover.py` — the cover
 
 ```mermaid
@@ -437,6 +470,7 @@ AirDropX/
 ├── 🎬 flow.py                     # Google Flow: FlowX graph + storyboard (plan-only)
 ├── 📊 analytics.py                # v2 track analysis + metrics (pools · trust · participants)
 ├── 🌟 features.py                 # v2: the 20 recommended features, all implemented
+├── 🟣 monad.py                    # v3 Monad layer: MON · 10K TPS (stated) · ETH/EVM equivalence · TPS bench
 ├── 🖼️ make_cover.py               # deterministic cover generator
 ├── 🐳 Dockerfile                  # python:3.12-slim → python main.py demo
 ├── 📄 ABOUT.txt                   # exactly 350 characters
@@ -445,7 +479,8 @@ AirDropX/
 └── 🧪 tests/
     ├── test_engine.py             # 8 engine tests
     ├── test_layers.py             # 8 layer tests (wallets · SIx · council · Muse · sandbox · HoneypotX · Flow)
-    └── test_v2.py                 # 7 v2 tests (metrics · 20 features · planners · exports · dry-run)
+    ├── test_v2.py                 # 7 v2 tests (metrics · 20 features · planners · exports · dry-run)
+    └── test_monad.py              # 4 Monad tests (spec · EVM equivalence · honest bench · focus)
 ```
 
 ---
@@ -455,5 +490,6 @@ AirDropX/
 - 🌱 Seed catalog of 24 programmes — status **verify-live**: the official page is the final word on dates and rewards.
 - 📵 Live calls: **0**. The Gemini door is key-gated and **not verified-live**.
 - ✍️ No wallet is ever signed with, 🌱 no seed phrase is ever requested, 🤥 no entry is ever claimed as live-submitted.
-- ✅ Verified locally before every push: `main.py checks` PASS · pytest **23/23**.
+- ✅ Verified locally before every push: `main.py checks` PASS · pytest **27/27**.
 - 🌟 v2: tracked metrics on all 24 programmes (participants · trust · days tracked) + 20 implemented features — see the two v2 sections above.
+- 🟣 v3: Monad layer merged — MON, 10,000 TPS *stated by Monad* (the local `tps` bench is a simulation and says so), ETH/EVM equivalence wired into the wallet merge.

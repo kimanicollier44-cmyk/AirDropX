@@ -42,6 +42,7 @@ from honeypotx import classify_entry, honeypotx_report
 from flow import flowx_plan, storyboard_plan
 from analytics import compute_metrics, track_analysis
 import features as F
+from monad import bench_tps, evm_equivalence, monad_focus, MONAD_CHAIN
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER_PATH = os.path.join(HERE, "entries.jsonl")
@@ -152,6 +153,14 @@ def cmd_checks():
     assert F.f15_diversity(CATALOG)["diversified"]
     assert F.f17_dry_run(CATALOG, profile)["would_proceed"] >= 1
     assert F.f20_bundle(CATALOG, LEDGER_PATH)["ledger_verify"]["ok"]
+    # Monad layer: MON, 10K TPS stated, ETH/EVM-equivalent
+    assert MONAD_CHAIN["token"] == "MON" and MONAD_CHAIN["tps_stated"] == 10000
+    assert evm_equivalence()["equivalent"] and len(evm_equivalence()["items"]) == 5
+    bench = bench_tps(iterations=2000, profile=profile)
+    assert bench["simulated_ops_per_sec"] > 0 and "not a Monad network" in bench["honest_note"]
+    focus = monad_focus(CATALOG, profile, wallets)
+    assert focus["programmes"] and focus["programmes"][0]["id"] == "us-monad-testnet"
+    assert focus["programmes"][0]["qualified"]
     print(f"CHECKS PASS: {len(CATALOG)} entries | {len(wallets)} wallets merged | "
           f"SIx cycle + 14 gates | Gemini Pro DECIDER tighten-only + Muse advisor (4, authority none) | "
           f"sandbox + HoneypotX live-fire | Flow plan-only | v2 metrics + 20 features")
@@ -261,6 +270,12 @@ def main(argv):
         print(json.dumps(F.f17_dry_run(CATALOG, profile), indent=2))
     elif mode == "bundle":
         print(json.dumps(F.f20_bundle(CATALOG, LEDGER_PATH), indent=2, default=str))
+    elif mode == "monad":
+        print(json.dumps(monad_focus(CATALOG, profile, wallets), indent=2))
+        print(json.dumps(evm_equivalence(), indent=2))
+    elif mode == "tps":
+        n = int(rest[rest.index("--n") + 1]) if "--n" in rest else 20000
+        print(json.dumps(bench_tps(iterations=n, profile=profile), indent=2))
     elif mode == "demo":
         for r in rank(CATALOG, profile)[:5]:
             print(f"{'QUALIFIED ' if r['qualified'] else 'not yet   '} EV ${r['ev']:>8}  {r['entry']['name']}")
